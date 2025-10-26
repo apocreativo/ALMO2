@@ -1,0 +1,42 @@
+<!doctype html><html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registro – AL&MO TASKS</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><div class="container"><h1>AL&MO TASKS</h1></div></header>
+<main><div class="container">
+  <div class="card">
+    <h2>Crear cuenta</h2>
+    <div class="row">
+      <input id="name" placeholder="Nombre">
+      <input id="email" placeholder="Email" type="email">
+      <input id="password" placeholder="Password" type="password">
+      <button id="regBtn">Registrarme</button>
+    </div>
+    <p>¿Ya tienes cuenta? <a href="login.html">Inicia sesión</a></p>
+  </div>
+</div></main>
+<footer>AL&MO ©</footer>
+<script>
+async function api(path, opts={}){
+  const token = localStorage.getItem('token')||'';
+  const headers = {'Content-Type':'application/json'};
+  if(token) headers['Authorization'] = 'Bearer '+token;
+  const res = await fetch(path,{...opts,headers,body:opts.body?JSON.stringify(opts.body):undefined});
+  return res.json();
+}
+document.getElementById('regBtn').onclick=async()=>{
+  const name = document.getElementById('name').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value.trim();
+  const r = await api('/api/register',{method:'POST',body:{name,email,password}});
+  if(r.ok){
+    localStorage.setItem('token', r.token);
+    localStorage.setItem('user', JSON.stringify(r.user));
+    location.href = 'dashboard.html';
+  }else{
+    alert('Error: '+(r.error||'registro'));
+  }
+};
+</script>
+</body></html>
